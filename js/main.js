@@ -2,6 +2,129 @@
  * Komponenty pro kawaii těžbu nerostů v kaňonu.
  */
 
+var audioCtx = null;
+
+// Vrátí sdílený Web Audio kontext a případně ho odemkne po interakci hráče.
+function ziskejAudio() {
+  var Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) { return null; }
+  if (!audioCtx) { audioCtx = new Ctx(); }
+  if (audioCtx.state === 'suspended') { audioCtx.resume(); }
+  return audioCtx;
+}
+
+// Přehraje veselou kawaii fanfáru při dosažení cíle.
+function zahrajFanfaru() {
+  var ctx = ziskejAudio();
+  if (!ctx) { return; }
+  var ted = ctx.currentTime;
+  var noty = [
+    { frekv: 523.25, start: 0.00, delka: 0.14 },
+    { frekv: 659.25, start: 0.13, delka: 0.14 },
+    { frekv: 783.99, start: 0.26, delka: 0.14 },
+    { frekv: 1046.50, start: 0.40, delka: 0.55 },
+    { frekv: 783.99, start: 0.40, delka: 0.55 },
+    { frekv: 523.25, start: 0.40, delka: 0.55 }
+  ];
+
+  for (var i = 0; i < noty.length; i++) {
+    var n = noty[i];
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(n.frekv, ted + n.start);
+
+    gain.gain.setValueAtTime(0.001, ted + n.start);
+    gain.gain.linearRampToValueAtTime(0.14, ted + n.start + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.001, ted + n.start + n.delka);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(ted + n.start);
+    osc.stop(ted + n.start + n.delka + 0.02);
+  }
+}
+
+// Přehraje jemné mňouknutí kočky.
+function zahrajMnau() {
+  var ctx = ziskejAudio();
+  if (!ctx) { return; }
+  var ted = ctx.currentTime;
+  var osc = ctx.createOscillator();
+  var filtr = ctx.createBiquadFilter();
+  var gain = ctx.createGain();
+
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(540, ted);
+  osc.frequency.linearRampToValueAtTime(790, ted + 0.09);
+  osc.frequency.exponentialRampToValueAtTime(430, ted + 0.34);
+
+  filtr.type = 'lowpass';
+  filtr.frequency.setValueAtTime(1800, ted);
+
+  gain.gain.setValueAtTime(0.001, ted);
+  gain.gain.linearRampToValueAtTime(0.14, ted + 0.04);
+  gain.gain.linearRampToValueAtTime(0.10, ted + 0.16);
+  gain.gain.exponentialRampToValueAtTime(0.001, ted + 0.35);
+
+  osc.connect(filtr);
+  filtr.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(ted);
+  osc.stop(ted + 0.37);
+}
+
+// Přehraje měkké předení kočky při hlazení.
+function zahrajPredeni(zpozdeni) {
+  var ctx = ziskejAudio();
+  if (!ctx) { return; }
+  var start = ctx.currentTime + (zpozdeni || 0);
+  var delka = 1.15;
+
+  var osc1 = ctx.createOscillator();
+  var osc2 = ctx.createOscillator();
+  var lfo = ctx.createOscillator();
+  var lfoGain = ctx.createGain();
+  var filtr = ctx.createBiquadFilter();
+  var obalka = ctx.createGain();
+  var lfoHloubka = ctx.createGain();
+
+  osc1.type = 'sine';
+  osc1.frequency.setValueAtTime(62, start);
+  osc2.type = 'triangle';
+  osc2.frequency.setValueAtTime(124, start);
+
+  // Rytmické vrnění zhruba 24 Hz typické pro kočičí předení.
+  lfo.type = 'sine';
+  lfo.frequency.setValueAtTime(24, start);
+  lfoHloubka.gain.setValueAtTime(0.45, start);
+  lfoGain.gain.setValueAtTime(0.55, start);
+
+  filtr.type = 'lowpass';
+  filtr.frequency.setValueAtTime(240, start);
+
+  obalka.gain.setValueAtTime(0.001, start);
+  obalka.gain.linearRampToValueAtTime(0.13, start + 0.12);
+  obalka.gain.setValueAtTime(0.13, start + delka - 0.25);
+  obalka.gain.exponentialRampToValueAtTime(0.001, start + delka);
+
+  lfo.connect(lfoHloubka);
+  lfoHloubka.connect(lfoGain.gain);
+
+  osc1.connect(lfoGain);
+  osc2.connect(lfoGain);
+  lfoGain.connect(filtr);
+  filtr.connect(obalka);
+  obalka.connect(ctx.destination);
+
+  osc1.start(start);
+  osc2.start(start);
+  lfo.start(start);
+  osc1.stop(start + delka + 0.02);
+  osc2.stop(start + delka + 0.02);
+  lfo.stop(start + delka + 0.02);
+}
+
 // Sleduje uchopení krumpáče a při jeho přiblížení k nerostu vyvolá událost těžby.
 AFRAME.registerComponent('krumpac-tezba', {
   schema: {
@@ -25,6 +148,7 @@ AFRAME.registerComponent('krumpac-tezba', {
     this.lokEuler = new THREE.Euler();
 
     this.el.addEventListener('uchopeno', function () {
+      ziskejAudio();
       self.drzeno = true;
       self.vrDrzeni = true;
     });
@@ -35,6 +159,7 @@ AFRAME.registerComponent('krumpac-tezba', {
 
     // Na PC bez brýlí lze krumpáč vzít kliknutím myši do ruky před kameru.
     this.el.addEventListener('click', function () {
+      ziskejAudio();
       if (self.el.sceneEl.is('vr-mode') || self.drzeno) { return; }
       self.drzeno = true;
       self.vrDrzeni = false;
@@ -197,6 +322,7 @@ AFRAME.registerComponent('pocitadlo-nugget', {
       if (self.pocet >= self.data.cil) {
         el.setAttribute('value', 'Hotovo! ' + self.pocet + ' / ' + self.data.cil + ' nugget!');
         el.setAttribute('color', '#ffd54f');
+        zahrajFanfaru();
       } else {
         el.setAttribute('value', 'Nuggety: ' + self.pocet + ' / ' + self.data.cil);
       }
@@ -215,12 +341,19 @@ AFRAME.registerComponent('kocka-hlazeni', {
     var self = this;
     var el = this.el;
     this.posledniHlazeni = -1000;
+    this.posledniPredeni = -2000;
     this.casovac = null;
 
     function pohlad() {
       var ted = performance.now();
       if (ted - self.posledniHlazeni < self.data.odmlka) { return; }
       self.posledniHlazeni = ted;
+
+      zahrajMnau();
+      if (ted - self.posledniPredeni >= 1000) {
+        self.posledniPredeni = ted;
+        zahrajPredeni(0.22);
+      }
 
       el.setAttribute('scale', '1.12 0.92 1.12');
       setTimeout(function () {
@@ -243,7 +376,17 @@ AFRAME.registerComponent('kocka-hlazeni', {
       }
     }
 
+    // Kočka občas sama tiše zamňouká, jakmile hráč odemkne zvuk interakcí.
+    this.intervalMnau = setInterval(function () {
+      if (audioCtx && audioCtx.state === 'running' && performance.now() - self.posledniHlazeni > 5000) {
+        zahrajMnau();
+      }
+    }, 12000);
+
     el.addEventListener('dotyk', pohlad);
     el.addEventListener('click', pohlad);
+  },
+  remove: function () {
+    if (this.intervalMnau) { clearInterval(this.intervalMnau); }
   }
 });
