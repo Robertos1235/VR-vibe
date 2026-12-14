@@ -203,3 +203,47 @@ AFRAME.registerComponent('pocitadlo-nugget', {
     });
   }
 });
+
+// Reaguje na pohlazení kočky prstem nebo kliknutím a zobrazí srdíčko s mňouknutím.
+AFRAME.registerComponent('kocka-hlazeni', {
+  schema: {
+    reakce: { type: 'selector', default: '#kocka-reakce' },
+    ocas: { type: 'selector', default: '#kocka-ocas' },
+    odmlka: { default: 400 }
+  },
+  init: function () {
+    var self = this;
+    var el = this.el;
+    this.posledniHlazeni = -1000;
+    this.casovac = null;
+
+    function pohlad() {
+      var ted = performance.now();
+      if (ted - self.posledniHlazeni < self.data.odmlka) { return; }
+      self.posledniHlazeni = ted;
+
+      el.setAttribute('scale', '1.12 0.92 1.12');
+      setTimeout(function () {
+        el.setAttribute('scale', '1 1 1');
+      }, 180);
+
+      if (self.data.ocas) {
+        self.data.ocas.setAttribute('rotation', '25 0 -35');
+        setTimeout(function () {
+          self.data.ocas.setAttribute('rotation', '25 0 25');
+        }, 200);
+      }
+
+      if (self.data.reakce) {
+        self.data.reakce.setAttribute('visible', true);
+        if (self.casovac) { clearTimeout(self.casovac); }
+        self.casovac = setTimeout(function () {
+          self.data.reakce.setAttribute('visible', false);
+        }, 1200);
+      }
+    }
+
+    el.addEventListener('dotyk', pohlad);
+    el.addEventListener('click', pohlad);
+  }
+});
