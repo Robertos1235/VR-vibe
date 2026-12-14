@@ -25,55 +25,95 @@
     </a-entity>
 
     <!-- ===== SCÉNA: sem patří objekty aplikace (ukázku nahraďte) ===== -->
-    <!-- Pastelové nebe západu slunce a zem -->
-    <a-sky color="#ffb7a5"></a-sky>
-    <a-plane rotation="-90 0 0" width="12" height="12" color="#f4b183"></a-plane>
+    <!-- Pastelové nebe západu slunce a jemná písková zem -->
+    <a-sky color="#ffc1cc"></a-sky>
+    <a-plane rotation="-90 0 0" width="12" height="12" color="#f7c59f"></a-plane>
 
-    <!-- Kawaii slunce na obzoru -->
-    <a-sphere position="0 2.6 -4.8" radius="0.75" color="#ffe082">
-      <a-sphere position="-0.2 0.1 0.68" radius="0.06" color="#4a3728"></a-sphere>
-      <a-sphere position="0.2 0.1 0.68" radius="0.06" color="#4a3728"></a-sphere>
-      <a-sphere position="-0.32 -0.04 0.65" radius="0.08" color="#ff8a80"></a-sphere>
-      <a-sphere position="0.32 -0.04 0.65" radius="0.08" color="#ff8a80"></a-sphere>
+    <!-- Kawaii slunce se září, očičky a ruměncem -->
+    <a-sphere position="0 2.5 -4.8" radius="0.78" color="#ffe082">
+      <a-torus position="0 0 -0.05" radius="0.96" radius-tubular="0.03" color="#ffd6e0"></a-torus>
+      <a-sphere position="-0.22 0.12 0.70" radius="0.065" color="#4a3728"></a-sphere>
+      <a-sphere position="-0.20 0.14 0.75" radius="0.022" color="#ffffff"></a-sphere>
+      <a-sphere position="0.22 0.12 0.70" radius="0.065" color="#4a3728"></a-sphere>
+      <a-sphere position="0.24 0.14 0.75" radius="0.022" color="#ffffff"></a-sphere>
+      <a-sphere position="-0.34 -0.05 0.67" radius="0.09" color="#ff85a2"></a-sphere>
+      <a-sphere position="0.34 -0.05 0.67" radius="0.09" color="#ff85a2"></a-sphere>
+      <a-torus position="0 -0.06 0.71" radius="0.09" radius-tubular="0.018" arc="180" rotation="0 0 180" color="#4a3728"></a-torus>
     </a-sphere>
 
-    <!-- Obláčky -->
-    <a-entity position="-1.8 2.8 -4.2">
-      <a-sphere position="0 0 0" radius="0.3" color="#fff0f5"></a-sphere>
-      <a-sphere position="-0.25 -0.05 0" radius="0.22" color="#fff0f5"></a-sphere>
-      <a-sphere position="0.25 -0.05 0" radius="0.22" color="#fff0f5"></a-sphere>
+    <!-- Nadýchané pastelové obláčky -->
+    <a-entity position="-1.9 2.9 -4.2">
+      <a-sphere position="0 0 0" radius="0.32" color="#fff0f5"></a-sphere>
+      <a-sphere position="-0.28 -0.05 0" radius="0.24" color="#ffd6e0"></a-sphere>
+      <a-sphere position="0.28 -0.05 0" radius="0.24" color="#fff0f5"></a-sphere>
     </a-entity>
-    <a-entity position="1.9 2.5 -4.4">
+    <a-entity position="2.0 2.6 -4.3">
+      <a-sphere position="0 0 0" radius="0.30" color="#fff0f5"></a-sphere>
+      <a-sphere position="-0.25 -0.05 0" radius="0.22" color="#fff0f5"></a-sphere>
+      <a-sphere position="0.25 -0.05 0" radius="0.22" color="#ffd6e0"></a-sphere>
+    </a-entity>
+    <a-entity position="0 3.2 3.2">
       <a-sphere position="0 0 0" radius="0.28" color="#fff0f5"></a-sphere>
-      <a-sphere position="-0.22 -0.05 0" radius="0.2" color="#fff0f5"></a-sphere>
-      <a-sphere position="0.22 -0.05 0" radius="0.2" color="#fff0f5"></a-sphere>
+      <a-sphere position="-0.24 -0.04 0" radius="0.20" color="#ffd6e0"></a-sphere>
+      <a-sphere position="0.24 -0.04 0" radius="0.20" color="#fff0f5"></a-sphere>
     </a-entity>
 
-    <!-- Terakotové stěny kaňonu -->
-    <a-box position="-3.2 1.5 -1.5" width="1.4" height="3.2" depth="6.5" color="#e08e79"></a-box>
-    <a-box position="-2.5 0.9 -2.8" width="1.1" height="2.0" depth="2.4" color="#d4746a"></a-box>
-    <a-box position="3.2 1.5 -1.5" width="1.4" height="3.2" depth="6.5" color="#e08e79"></a-box>
-    <a-box position="2.5 1.0 -2.6" width="1.1" height="2.2" depth="2.5" color="#d4746a"></a-box>
-    <a-box position="-2.0 1.2 -4.2" width="2.2" height="2.6" depth="1.2" color="#d4746a"></a-box>
-    <a-box position="2.0 1.2 -4.2" width="2.2" height="2.6" depth="1.2" color="#d4746a"></a-box>
+    <!-- Pastelové stěny kaňonu kolem dokola (i za zády hráče) -->
+    <a-box position="-3.2 1.5 -0.5" width="1.4" height="3.2" depth="7.8" color="#f29e8e"></a-box>
+    <a-box position="-2.5 0.9 -2.5" width="1.1" height="2.0" depth="2.4" color="#e58b88"></a-box>
+    <a-box position="3.2 1.5 -0.5" width="1.4" height="3.2" depth="7.8" color="#f29e8e"></a-box>
+    <a-box position="2.5 1.0 -2.4" width="1.1" height="2.2" depth="2.5" color="#e58b88"></a-box>
+    <a-box position="-2.0 1.2 -4.2" width="2.2" height="2.6" depth="1.2" color="#e58b88"></a-box>
+    <a-box position="2.0 1.2 -4.2" width="2.2" height="2.6" depth="1.2" color="#e58b88"></a-box>
+    <a-box position="-1.6 1.5 3.6" width="3.6" height="3.2" depth="1.3" color="#f29e8e"></a-box>
+    <a-box position="1.6 1.5 3.6" width="3.6" height="3.2" depth="1.3" color="#e58b88"></a-box>
+    <a-box position="0 0.9 3.0" width="2.8" height="2.0" depth="1.0" color="#f6b092"></a-box>
+    <a-box position="-2.8 1.2 2.4" width="1.5" height="2.6" depth="2.2" color="#e58b88"></a-box>
+    <a-box position="2.8 1.2 2.4" width="1.5" height="2.6" depth="2.2" color="#f29e8e"></a-box>
+
+    <!-- Kawaii kaktusy s růžovými kvítky v kaňonu -->
+    <a-entity position="-1.7 0 -2.0">
+      <a-cylinder position="0 0.45 0" radius="0.14" height="0.9" color="#a5d6a7"></a-cylinder>
+      <a-sphere position="0 0.9 0" radius="0.14" color="#a5d6a7"></a-sphere>
+      <a-cylinder position="0.18 0.55 0" rotation="0 0 -45" radius="0.08" height="0.32" color="#a5d6a7"></a-cylinder>
+      <a-sphere position="0.28 0.66 0" radius="0.08" color="#a5d6a7"></a-sphere>
+      <a-sphere position="0 1.07 0" radius="0.07" color="#ff85a2"></a-sphere>
+      <a-sphere position="-0.05 0.65 0.13" radius="0.022" color="#4a3728"></a-sphere>
+      <a-sphere position="0.05 0.65 0.13" radius="0.022" color="#4a3728"></a-sphere>
+      <a-sphere position="-0.08 0.59 0.12" radius="0.028" color="#ff85a2"></a-sphere>
+      <a-sphere position="0.08 0.59 0.12" radius="0.028" color="#ff85a2"></a-sphere>
+    </a-entity>
+    <a-entity position="1.7 0 -1.9">
+      <a-cylinder position="0 0.4 0" radius="0.13" height="0.8" color="#a5d6a7"></a-cylinder>
+      <a-sphere position="0 0.8 0" radius="0.13" color="#a5d6a7"></a-sphere>
+      <a-cylinder position="-0.16 0.48 0" rotation="0 0 45" radius="0.075" height="0.28" color="#a5d6a7"></a-cylinder>
+      <a-sphere position="-0.25 0.58 0" radius="0.075" color="#a5d6a7"></a-sphere>
+      <a-sphere position="0 0.96 0" radius="0.065" color="#ffd54f"></a-sphere>
+    </a-entity>
 
     <!-- Pracovní skalka před hráčem -->
-    <a-box position="0 0.45 -0.5" width="0.9" height="0.7" depth="0.4" color="#d98880"></a-box>
-    <!-- Podložka pro vytěžené nuggety -->
-    <a-cylinder position="0.26 0.805 -0.45" radius="0.14" height="0.01" color="#f8bbd0"></a-cylinder>
+    <a-box position="0 0.45 -0.5" width="0.92" height="0.7" depth="0.42" color="#f3a6b1"></a-box>
+    <!-- Kawaii podložka pro vytěžené nuggety -->
+    <a-cylinder position="0.26 0.805 -0.45" radius="0.145" height="0.012" color="#fff0f5"></a-cylinder>
+    <a-torus position="0.26 0.81 -0.45" rotation="90 0 0" radius="0.145" radius-tubular="0.012" color="#ff85a2"></a-torus>
 
-    <!-- Krumpáč k uchopení rukou -->
-    <a-cylinder id="krumpac" grabbable krumpac-tezba position="-0.25 0.97 -0.45" radius="0.04" height="0.34" color="#c89d7c">
-      <a-box class="hlava-krumpace" position="0 0.14 0" width="0.22" height="0.06" depth="0.06" color="#b0bec5"></a-box>
+    <!-- Kawaii krumpáč: hráč ho musí vzít rukou (nebo na PC kliknout) před těžením -->
+    <a-cylinder id="krumpac" class="clickable" grabbable krumpac-tezba position="-0.25 0.97 -0.45" radius="0.04" height="0.34" color="#ffd6e0">
+      <a-sphere position="0 -0.17 0" radius="0.045" color="#ff85a2"></a-sphere>
+      <a-box class="hlava-krumpace" position="0 0.14 0" width="0.22" height="0.06" depth="0.06" color="#b2ebf2"></a-box>
       <a-cone position="0.13 0.14 0" rotation="0 0 -90" radius-bottom="0.03" radius-top="0.005" height="0.06" color="#ffd54f"></a-cone>
       <a-cone position="-0.13 0.14 0" rotation="0 0 90" radius-bottom="0.03" radius-top="0.005" height="0.06" color="#ffd54f"></a-cone>
     </a-cylinder>
 
-    <!-- Nerostná žíla k těžbě -->
+    <!-- Usmívající se kawaii nerostná žíla k těžbě -->
     <a-dodecahedron id="nerost" class="clickable" dotyk nerost-zdroj position="0 0.91 -0.5" radius="0.11" color="#ff85a2">
       <a-cone position="-0.06 0.09 0.02" rotation="0 0 22" radius-bottom="0.04" radius-top="0.005" height="0.14" color="#ffd54f"></a-cone>
-      <a-cone position="0.06 0.08 -0.02" rotation="0 0 -20" radius-bottom="0.045" radius-top="0.005" height="0.15" color="#ff9eb5"></a-cone>
-      <a-cone position="0 0.11 0.04" rotation="15 0 0" radius-bottom="0.04" radius-top="0.005" height="0.14" color="#ffd54f"></a-cone>
+      <a-cone position="0.06 0.08 -0.02" rotation="0 0 -20" radius-bottom="0.045" radius-top="0.005" height="0.15" color="#ffb6c1"></a-cone>
+      <a-cone position="0 0.11 -0.03" rotation="-15 0 0" radius-bottom="0.04" radius-top="0.005" height="0.14" color="#ffd54f"></a-cone>
+      <a-sphere position="-0.035 0.02 0.098" radius="0.013" color="#4a3728"></a-sphere>
+      <a-sphere position="0.035 0.02 0.098" radius="0.013" color="#4a3728"></a-sphere>
+      <a-sphere position="-0.055 -0.005 0.092" radius="0.016" color="#ff4f81"></a-sphere>
+      <a-sphere position="0.055 -0.005 0.092" radius="0.016" color="#ff4f81"></a-sphere>
     </a-dodecahedron>
 
     <!-- Kontejner pro vytěžené nuggety -->

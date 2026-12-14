@@ -12,21 +12,62 @@ AFRAME.registerComponent('krumpac-tezba', {
   init: function () {
     var self = this;
     this.drzeno = false;
+    this.vrDrzeni = false;
     this.posledniUder = -1000;
+    this.uholMachu = -25;
     this.hlava = this.el.querySelector('.hlava-krumpace') || this.el;
+    this.kamera = document.querySelector('#kamera');
     this.posKrumpace = new THREE.Vector3();
     this.posCile = new THREE.Vector3();
+    this.offsetPos = new THREE.Vector3(0.26, -0.20, -0.45);
+    this.kamQuat = new THREE.Quaternion();
+    this.lokQuat = new THREE.Quaternion();
+    this.lokEuler = new THREE.Euler();
 
     this.el.addEventListener('uchopeno', function () {
       self.drzeno = true;
+      self.vrDrzeni = true;
     });
     this.el.addEventListener('pusteno', function () {
       self.drzeno = false;
+      self.vrDrzeni = false;
+    });
+
+    // Na PC bez brýlí lze krumpáč vzít kliknutím myši do ruky před kameru.
+    this.el.addEventListener('click', function () {
+      if (self.el.sceneEl.is('vr-mode') || self.drzeno) { return; }
+      self.drzeno = true;
+      self.vrDrzeni = false;
+    });
+
+    // Krátké máchnutí krumpáčem při těžbě na PC.
+    this.el.addEventListener('machni', function () {
+      if (self.vrDrzeni || !self.drzeno) { return; }
+      self.uholMachu = -65;
+      setTimeout(function () {
+        self.uholMachu = -25;
+      }, 150);
     });
   },
   tick: function (cas) {
-    if (!this.drzeno || !this.data.cil) { return; }
-    if (cas - this.posledniUder < this.data.odmlka) { return; }
+    if (!this.drzeno) { return; }
+
+    // Na PC držíme krumpáč plynule před kamerou bez přepojování v DOM.
+    if (!this.vrDrzeni && this.kamera) {
+      this.kamera.object3D.updateMatrixWorld();
+      this.el.object3D.position.copy(this.offsetPos).applyMatrix4(this.kamera.object3D.matrixWorld);
+      this.kamera.object3D.getWorldQuaternion(this.kamQuat);
+      this.lokEuler.set(
+        THREE.MathUtils.degToRad(this.uholMachu),
+        THREE.MathUtils.degToRad(10),
+        THREE.MathUtils.degToRad(15)
+      );
+      this.lokQuat.setFromEuler(this.lokEuler);
+      this.el.object3D.quaternion.copy(this.kamQuat).multiply(this.lokQuat);
+      return;
+    }
+
+    if (!this.data.cil || cas - this.posledniUder < this.data.odmlka) { return; }
 
     this.hlava.object3D.getWorldPosition(this.posKrumpace);
     this.data.cil.object3D.getWorldPosition(this.posCile);
@@ -38,9 +79,10 @@ AFRAME.registerComponent('krumpac-tezba', {
   }
 });
 
-// Reaguje na těžbu (i click a dotyk), zatřese krystalem a vytvoří nový nugget na skalce.
+// Reaguje na těžbu jen s drženým krumpáčem, zatřese krystalem a vytvoří nový nugget.
 AFRAME.registerComponent('nerost-zdroj', {
   schema: {
+    krumpac: { type: 'selector', default: '#krumpac' },
     kontejner: { type: 'selector', default: '#kontejner-nugget' },
     maxNugget: { default: 3 },
     odmlka: { default: 600 }
@@ -50,16 +92,40 @@ AFRAME.registerComponent('nerost-zdroj', {
     var el = this.el;
     this.posledniTezba = -1000;
 
+    function jeKrumpacDrzeny() {
+      var krumpac = self.data.krumpac;
+      var komp = krumpac && krumpac.components['krumpac-tezba'];
+      return !!(komp && komp.drzeno);
+    }
+
+    function upozorniNaKrumpac() {
+      var krumpac = self.data.krumpac;
+      if (!krumpac) { return; }
+      krumpac.setAttribute('scale', '1.2 1.2 1.2');
+      setTimeout(function () {
+        krumpac.setAttribute('scale', '1 1 1');
+      }, 180);
+    }
+
     function vytez() {
+      if (!jeKrumpacDrzeny()) {
+        upozorniNaKrumpac();
+        return;
+      }
+
       var ted = performance.now();
       if (ted - self.posledniTezba < self.data.odmlka) { return; }
       self.posledniTezba = ted;
 
-      // Krátký otřes krystalu při zásahu
-      el.setAttribute('scale', '1.15 0.85 1.15');
+      if (self.data.krumpac) {
+        self.data.krumpac.emit('machni');
+      }
+
+      // Krátký kawaii otřes krystalu při zásahu
+      el.setAttribute('scale', '1.18 0.84 1.18');
       setTimeout(function () {
         el.setAttribute('scale', '1 1 1');
-      }, 120);
+      }, 130);
 
       var kontejner = self.data.kontejner;
       if (!kontejner || kontejner.children.length >= self.data.maxNugget) { return; }
