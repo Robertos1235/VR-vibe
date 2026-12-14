@@ -125,11 +125,11 @@ function zahrajPredeni(zpozdeni) {
   lfo.stop(start + delka + 0.02);
 }
 
-// Sleduje uchopení krumpáče a při jeho přiblížení k nerostu vyvolá událost těžby.
+// Sleduje uchopení krumpáče a při jeho přiblížení k libovolné rudě vyvolá událost těžby.
 AFRAME.registerComponent('krumpac-tezba', {
   schema: {
-    cil: { type: 'selector', default: '#nerost' },
-    dosah: { default: 0.26 },
+    cile: { default: '.ruda' },
+    dosah: { default: 0.24 },
     odmlka: { default: 600 }
   },
   init: function () {
@@ -140,12 +140,17 @@ AFRAME.registerComponent('krumpac-tezba', {
     this.uholMachu = -25;
     this.hlava = this.el.querySelector('.hlava-krumpace') || this.el;
     this.kamera = document.querySelector('#kamera');
+    this.cile = [];
     this.posKrumpace = new THREE.Vector3();
     this.posCile = new THREE.Vector3();
     this.offsetPos = new THREE.Vector3(0.26, -0.20, -0.45);
     this.kamQuat = new THREE.Quaternion();
     this.lokQuat = new THREE.Quaternion();
     this.lokEuler = new THREE.Euler();
+
+    this.el.sceneEl.addEventListener('loaded', function () {
+      self.cile = self.el.sceneEl.querySelectorAll(self.data.cile);
+    });
 
     this.el.addEventListener('uchopeno', function () {
       ziskejAudio();
@@ -192,24 +197,30 @@ AFRAME.registerComponent('krumpac-tezba', {
       return;
     }
 
-    if (!this.data.cil || cas - this.posledniUder < this.data.odmlka) { return; }
+    if (cas - this.posledniUder < this.data.odmlka) { return; }
+    if (!this.cile || !this.cile.length) {
+      this.cile = this.el.sceneEl.querySelectorAll(this.data.cile);
+    }
 
     this.hlava.object3D.getWorldPosition(this.posKrumpace);
-    this.data.cil.object3D.getWorldPosition(this.posCile);
-
-    if (this.posKrumpace.distanceTo(this.posCile) <= this.data.dosah) {
-      this.posledniUder = cas;
-      this.data.cil.emit('tezba');
+    for (var i = 0; i < this.cile.length; i++) {
+      this.cile[i].object3D.getWorldPosition(this.posCile);
+      if (this.posKrumpace.distanceTo(this.posCile) <= this.data.dosah) {
+        this.posledniUder = cas;
+        this.cile[i].emit('tezba');
+        break;
+      }
     }
   }
 });
 
-// Reaguje na těžbu jen s drženým krumpáčem, zatřese krystalem a vytvoří nový nugget.
+// Reaguje na těžbu jen s drženým krumpáčem, zatřese krystalem a vytvoří low-poly nugget.
 AFRAME.registerComponent('nerost-zdroj', {
   schema: {
     krumpac: { type: 'selector', default: '#krumpac' },
     kontejner: { type: 'selector', default: '#kontejner-nugget' },
-    maxNugget: { default: 3 },
+    barvaNuggetu: { default: '#ffd54f' },
+    maxNugget: { default: 4 },
     odmlka: { default: 600 }
   },
   init: function () {
@@ -255,11 +266,11 @@ AFRAME.registerComponent('nerost-zdroj', {
       var kontejner = self.data.kontejner;
       if (!kontejner || kontejner.children.length >= self.data.maxNugget) { return; }
 
-      var nugget = document.createElement('a-dodecahedron');
-      var x = 0.20 + Math.random() * 0.12;
-      var z = -0.50 + Math.random() * 0.10;
+      var nugget = document.createElement('a-octahedron');
+      var x = 0.35 + Math.random() * 0.10;
+      var z = -0.47 + Math.random() * 0.10;
       nugget.setAttribute('radius', '0.045');
-      nugget.setAttribute('color', '#ffd54f');
+      nugget.setAttribute('color', self.data.barvaNuggetu);
       nugget.setAttribute('class', 'clickable');
       nugget.setAttribute('grabbable', '');
       nugget.setAttribute('dotyk', '');
